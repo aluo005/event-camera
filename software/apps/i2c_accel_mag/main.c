@@ -20,7 +20,17 @@ APP_TIMER_DEF(timer_1);
 
 static void print_temp(void* _unused) {
   float t = lsm303agr_read_temperature();
+  lsm303agr_measurement_t a = lsm303agr_read_accelerometer();
+  lsm303agr_measurement_t m = lsm303agr_read_magnetometer();
   printf("%f C\n", t);
+
+  printf("-----------\n");
+  printf("Acc:\n");
+  printf("x: %f, y: %f, z: %f\n\n", a.x_axis, a.y_axis, a.z_axis);
+
+  printf("-----------\n");
+  printf("Mag:\n");
+  printf("x: %f, y: %f, z: %f\n\n", m.x_axis, m.y_axis, m.z_axis);
 }
 
 int main(void) {

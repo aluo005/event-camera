@@ -48,7 +48,7 @@ static uint8_t i2c_reg_read(uint8_t i2c_addr, uint8_t reg_addr) {
 static void i2c_reg_write(uint8_t i2c_addr, uint8_t reg_addr, uint8_t data) {
   //TODO: implement me
   uint8_t buf[2] = {reg_addr, data};
-  nrf_twi_mngr_transfer_t const write_transfer = NRF_TWI_MNGR_WRITE(i2c_addr, &buf, 2, 1);
+  nrf_twi_mngr_transfer_t const write_transfer = NRF_TWI_MNGR_WRITE(i2c_addr, &buf, 2, 0);
   //Note: there should only be a single two-byte transfer to be performed
   ret_code_t result = nrf_twi_mngr_perform(i2c_manager, NULL, &write_transfer, 1, NULL);
   if (result != NRF_SUCCESS) {
@@ -131,15 +131,45 @@ float lsm303agr_read_temperature(void) {
 
 lsm303agr_measurement_t lsm303agr_read_accelerometer(void) {
   //TODO: implement me
+  uint8_t out_x_l = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_X_L_A);
+  uint8_t out_x_h = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_X_H_A);
+  int16_t out_x_raw = (int16_t)((out_x_h << 8) | out_x_l) >> 6;
 
-  lsm303agr_measurement_t measurement = {0};
+  uint8_t out_y_l = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_Y_L_A);
+  uint8_t out_y_h = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_Y_H_A);
+  int16_t out_y_raw = (int16_t)((out_y_h << 8) | out_y_l) >> 6;
+
+  uint8_t out_z_l = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_Z_L_A);
+  uint8_t out_z_h = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_Z_H_A);
+  int16_t out_z_raw = (int16_t)((out_z_h << 8) | out_z_l) >> 6;
+
+  float out_x = out_x_raw * 3.9 / 1000;
+  float out_y = out_y_raw * 3.9 / 1000;
+  float out_z = out_z_raw * 3.9 / 1000;
+
+  lsm303agr_measurement_t measurement = {out_x, out_y, out_z};
   return measurement;
 }
 
 lsm303agr_measurement_t lsm303agr_read_magnetometer(void) {
   //TODO: implement me
+  uint8_t out_x_l = i2c_reg_read(LSM303AGR_MAG_ADDRESS, OUTX_L_REG_M);
+  uint8_t out_x_h = i2c_reg_read(LSM303AGR_MAG_ADDRESS, OUTX_H_REG_M);
+  int16_t out_x_raw = (out_x_h << 8) | out_x_l;
 
-  lsm303agr_measurement_t measurement = {0};
+  uint8_t out_y_l = i2c_reg_read(LSM303AGR_MAG_ADDRESS, OUTY_L_REG_M);
+  uint8_t out_y_h = i2c_reg_read(LSM303AGR_MAG_ADDRESS, OUTY_H_REG_M);
+  int16_t out_y_raw = (out_y_h << 8) | out_y_l;
+
+  uint8_t out_z_l = i2c_reg_read(LSM303AGR_MAG_ADDRESS, OUTZ_L_REG_M);
+  uint8_t out_z_h = i2c_reg_read(LSM303AGR_MAG_ADDRESS, OUTZ_H_REG_M);
+  int16_t out_z_raw = (out_z_h << 8) | out_z_l;
+
+  float out_x = out_x_raw * 1.5 / 10.0;
+  float out_y = out_y_raw * 1.5 / 10.0;
+  float out_z = out_z_raw * 1.5 / 10.0;
+
+  lsm303agr_measurement_t measurement = {out_x, out_y, out_z};
 
   return measurement;
 }
