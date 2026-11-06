@@ -22,7 +22,7 @@ static uint8_t i2c_reg_read(uint8_t i2c_addr, uint8_t reg_addr) {
   uint8_t rx_buf = 0;
   nrf_twi_mngr_transfer_t const read_transfer[] = {
     //TODO: implement me
-    NRF_TWI_MNGR_WRITE(i2c_addr, reg_addr, 1, 1),
+    NRF_TWI_MNGR_WRITE(i2c_addr, &reg_addr, 1, 1),
     NRF_TWI_MNGR_READ(i2c_addr, &rx_buf, 1, 0)
   };
 
@@ -47,7 +47,20 @@ static uint8_t i2c_reg_read(uint8_t i2c_addr, uint8_t reg_addr) {
 // reg_addr - address of the register within the device to write
 static void i2c_reg_write(uint8_t i2c_addr, uint8_t reg_addr, uint8_t data) {
   //TODO: implement me
+  uint8_t buf[2] = {reg_addr, data};
+  nrf_twi_mngr_transfer_t const write_transfer = NRF_TWI_MNGR_WRITE(i2c_addr, &buf, 2, 1);
   //Note: there should only be a single two-byte transfer to be performed
+  ret_code_t result = nrf_twi_mngr_perform(i2c_manager, NULL, &write_transfer, 1, NULL);
+  if (result != NRF_SUCCESS) {
+    // Likely error codes:
+    //  NRF_ERROR_INTERNAL            (0x0003) - something is wrong with the driver itself
+    //  NRF_ERROR_INVALID_ADDR        (0x0010) - buffer passed was in Flash instead of RAM
+    //  NRF_ERROR_BUSY                (0x0011) - driver was busy with another transfer still
+    //  NRF_ERROR_DRV_TWI_ERR_OVERRUN (0x8200) - data was overwritten during the transaction
+    //  NRF_ERROR_DRV_TWI_ERR_ANACK   (0x8201) - i2c device did not acknowledge its address
+    //  NRF_ERROR_DRV_TWI_ERR_DNACK   (0x8202) - i2c device did not acknowledge a data byte
+    printf("I2C transaction failed! Error: %lX\n", result);
+  }
 }
 
 // Initialize and configure the LSM303AGR accelerometer/magnetometer
@@ -106,8 +119,14 @@ void lsm303agr_init(const nrf_twi_mngr_t* i2c) {
 // Return measurement as floating point value in degrees C
 float lsm303agr_read_temperature(void) {
   //TODO: implement me
+  uint8_t temp_l = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_TEMP_L_A);
+  uint8_t temp_h = i2c_reg_read(LSM303AGR_ACC_ADDRESS, OUT_TEMP_H_A);
 
-  return 0.0;
+  int16_t temp_raw = (temp_h << 8) | temp_l;
+
+  float temp = (float)temp_raw * (1.0/256.0) + 25.0;
+
+  return temp;
 }
 
 lsm303agr_measurement_t lsm303agr_read_accelerometer(void) {

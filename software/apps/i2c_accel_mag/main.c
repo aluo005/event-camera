@@ -9,12 +9,19 @@
 
 #include "nrf_delay.h"
 #include "nrf_twi_mngr.h"
+#include "app_timer.h"
 
 #include "microbit_v2.h"
 #include "lsm303agr.h"
 
 // Global variables
 NRF_TWI_MNGR_DEF(twi_mngr_instance, 1, 0);
+APP_TIMER_DEF(timer_1);
+
+static void print_temp(void* _unused) {
+  float t = lsm303agr_read_temperature();
+  printf("%f C\n", t);
+}
 
 int main(void) {
   printf("Board started!\n");
@@ -31,10 +38,15 @@ int main(void) {
   i2c_config.interrupt_priority = 0;
   nrf_twi_mngr_init(&twi_mngr_instance, &i2c_config);
 
+  app_timer_init();
+  app_timer_create(&timer_1, APP_TIMER_MODE_REPEATED, print_temp);
+
   // Initialize the LSM303AGR accelerometer/magnetometer sensor
   lsm303agr_init(&twi_mngr_instance);
 
   //TODO: implement me!
+  nrf_delay_ms(100);
+  app_timer_start(timer_1, 32768, NULL);
 
   // Loop forever
   while (1) {
