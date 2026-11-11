@@ -2,15 +2,17 @@
 //
 // Initializes sensor and communicates over I2C
 // Capable of reading temperature, acceleration, and magnetic field strength
-
+#define _USE_MATH_DEFINES
 #include <stdbool.h>
 #include <stdint.h>
-
+#include <math.h>
 #include "lsm303agr.h"
 #include "nrf_delay.h"
 
 // Pointer to an initialized I2C instance to use for transactions
 static const nrf_twi_mngr_t* i2c_manager = NULL;
+
+
 
 // Helper function to perform a 1-byte I2C read of a given register
 //

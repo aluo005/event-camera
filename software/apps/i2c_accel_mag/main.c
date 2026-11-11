@@ -18,10 +18,27 @@
 NRF_TWI_MNGR_DEF(twi_mngr_instance, 1, 0);
 APP_TIMER_DEF(timer_1);
 
+//helper function to convert to tilt measurments
+const lsm303agr_measurement_t to_tilt(void){
+  lsm303agr_measurement_t a = lsm303agr_read_accelerometer();
+  float theta = atan(a.x_axis/sqrt(pow(a.y_axis,2) + pow(a.z_axis,2))) *180/M_PI;
+  float psi = atan(a.y_axis/sqrt(pow(a.x_axis,2) + pow(a.z_axis,2)))*180/M_PI;
+  float phi = atan((sqrt(pow(a.x_axis,2) + pow(a.y_axis,2)))/a.z_axis)*180/M_PI;
+  //lsm303agr_measurement_t converted = (theta, yaw, phi);
+  lsm303agr_measurement_t const converted = {
+    theta,
+    psi,
+    phi
+  };
+  return (converted);
+} 
+
 static void print_temp(void* _unused) {
   float t = lsm303agr_read_temperature();
   lsm303agr_measurement_t a = lsm303agr_read_accelerometer();
   lsm303agr_measurement_t m = lsm303agr_read_magnetometer();
+  lsm303agr_measurement_t ca = to_tilt();
+  /*
   printf("%f C\n", t);
 
   printf("-----------\n");
@@ -31,6 +48,9 @@ static void print_temp(void* _unused) {
   printf("-----------\n");
   printf("Mag:\n");
   printf("x: %f, y: %f, z: %f\n\n", m.x_axis, m.y_axis, m.z_axis);
+  */
+  printf("Acc converted:\n");
+  printf("theta: %f, psi: %f, phi: %f\n\n", ca.x_axis, ca.y_axis, ca.z_axis); // x,y z are actually theta psi phi respectively
 }
 
 int main(void) {
