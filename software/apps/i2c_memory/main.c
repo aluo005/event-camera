@@ -26,7 +26,6 @@ static void print_value_increment(){
   uint8_t new_value =read_value + 1;
   mem_write( address, new_value);
   printf("wrote: %i\n", new_value);
-  address++;
   return;
 }
 
