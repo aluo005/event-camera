@@ -1,3 +1,6 @@
 [submodule "software/nrf52x-base"]
 	path = software/nrf52x-base
 	url = https://github.com/lab11/nrf52x-base.git
+[submodule "software/Arducam_Mega"]
+	path = software/Arducam_Mega
+	url = https://github.com/ArduCAM/Arducam_Mega.git
