@@ -15,6 +15,9 @@ ARDUCAM_DIR = ../../Arducam_Mega/src/Arducam
 APP_HEADER_PATHS += .
 APP_SOURCE_PATHS += .
 APP_SOURCES = $(notdir $(wildcard ./*.c))
+APP_HEADER_PATHS += ./camera_driver
+APP_SOURCE_PATHS += ./camera_driver
+APP_SOURCES += camera.c
 
 # Arducam SDK sources
 APP_HEADER_PATHS += $(ARDUCAM_DIR)
