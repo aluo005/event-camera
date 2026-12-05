@@ -4,10 +4,13 @@
 #include "Nrf52Hal.h"
 #include "nrf_gpio.h"
 #include "nrf_delay.h"
-#include "nrfx_spim.h"
 #include "microbit_v2.h"
+#include "spi_bus.h"
 
-static const nrfx_spim_t spim = NRFX_SPIM_INSTANCE(2);
+// The camera shares the SPI bus with the microSD card and the screen, so the
+// bus itself lives in spi_bus.c. The other devices run at different clock
+// speeds, so the camera's speed is restored each time it is selected.
+#define ARDUCAM_SPI_FREQ NRF_SPIM_FREQ_4M
 
 static bool spi_initialized = false;
 
@@ -17,28 +20,8 @@ void arducamSpiBegin(void)
         return;
     }
 
-    nrfx_spim_config_t config = NRFX_SPIM_DEFAULT_CONFIG;
-
-    config.sck_pin   = EDGE_P13;
-    config.mosi_pin  = EDGE_P15;
-    config.miso_pin  = EDGE_P14;
-    config.ss_pin    = NRFX_SPIM_PIN_NOT_USED;
-
-    config.frequency = NRF_SPIM_FREQ_4M;
-    config.mode      = NRF_SPIM_MODE_0;
-    config.bit_order = NRF_SPIM_BIT_ORDER_MSB_FIRST;
-
-    // NULL event handler means blocking transfers.
-    nrfx_err_t err = nrfx_spim_init(
-        &spim,
-        &config,
-        NULL,
-        NULL
-    );
-
-    if (err != NRFX_SUCCESS) {
-        printf("Arducam SPI init failed: %lu\n",
-               (unsigned long)err);
+    if (!spi_bus_init()) {
+        printf("Arducam SPI init failed\n");
         return;
     }
 
@@ -51,35 +34,18 @@ uint8_t arducamSpiTransfer(uint8_t value)
         return 0;
     }
 
-    uint8_t tx = value;
-    uint8_t rx = 0;
-
-    nrfx_spim_xfer_desc_t transfer =
-        NRFX_SPIM_XFER_TRX(&tx, 1, &rx, 1);
-
-    nrfx_err_t err = nrfx_spim_xfer(
-        &spim,
-        &transfer,
-        0
-    );
-
-    if (err != NRFX_SUCCESS) {
-        printf("Arducam SPI transfer failed: %lu\n",
-               (unsigned long)err);
-        return 0;
-    }
-
-    return rx;
+    return spi_bus_transfer(value);
 }
 
 void arducamCsOutputMode(int pin)
 {
-    nrf_gpio_cfg_output(pin);
     nrf_gpio_pin_set(pin);
+    nrf_gpio_cfg_output(pin);
 }
 
 void arducamSpiCsPinLow(int pin)
 {
+    spi_bus_set_freq(ARDUCAM_SPI_FREQ);
     nrf_gpio_pin_clear(pin);
 }
 

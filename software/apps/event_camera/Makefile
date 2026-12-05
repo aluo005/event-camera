@@ -27,8 +27,19 @@ APP_HEADER_PATHS += $(ARDUCAM_DIR)
 APP_SOURCE_PATHS += $(ARDUCAM_DIR)
 APP_SOURCES += ArducamCamera.c
 
+# FatFs (from the nRF5 SDK). Disk access is in sd_diskio.c.
+APP_SOURCES += ff.c
+
+# TJpgDec JPEG decoder (ChaN), used to show pictures on the screen
+APP_HEADER_PATHS += ./tjpgd
+APP_SOURCE_PATHS += ./tjpgd
+APP_SOURCES += tjpgd.c
+
 # Select custom Nordic nRF52 HAL
 CFLAGS += -DARDUCAM_NRF52_NATIVE
+
+# Edge pins P8 and P9 are the chip's NFC antenna pins. Use them as normal GPIO.
+CFLAGS += -DCONFIG_NFCT_PINS_AS_GPIOS
 
 # Board configuration
 include ../../boards/microbit_v2/Board.mk
