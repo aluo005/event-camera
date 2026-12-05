@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 #include "ff.h"
-#include "st7735.h"
+#include "tft.h"
 #include "tjpgd.h"
 
 // Working memory for the decoder. TJpgDec needs about 3.5 KB at this setting.
@@ -40,7 +40,7 @@ static size_t read_input(JDEC *decoder, uint8_t *buffer, size_t length) {
 static int draw_output(JDEC *decoder, void *bitmap, JRECT *rect) {
     view_t *view = (view_t *)decoder->device;
 
-    st7735_draw_pixels(view->x_offset + (int16_t)rect->left,
+    tft_draw_pixels(view->x_offset + (int16_t)rect->left,
                        view->y_offset + (int16_t)rect->top,
                        (int16_t)(rect->right - rect->left + 1),
                        (int16_t)(rect->bottom - rect->top + 1),
@@ -69,18 +69,18 @@ bool pictureShow(const char *name) {
 
     // Pick the smallest reduction that makes the picture fit the screen.
     uint8_t scale = 0;
-    while (scale < MAX_SCALE && ((decoder.width >> scale) > ST7735_WIDTH ||
-                                 (decoder.height >> scale) > ST7735_HEIGHT)) {
+    while (scale < MAX_SCALE && ((decoder.width >> scale) > TFT_WIDTH ||
+                                 (decoder.height >> scale) > TFT_HEIGHT)) {
         scale++;
     }
     int16_t width = (int16_t)(decoder.width >> scale);
     int16_t height = (int16_t)(decoder.height >> scale);
 
     // Center the picture. Anything still too large is cropped evenly.
-    view.x_offset = (int16_t)((ST7735_WIDTH - width) / 2);
-    view.y_offset = (int16_t)((ST7735_HEIGHT - height) / 2);
-    if (width < ST7735_WIDTH || height < ST7735_HEIGHT) {
-        st7735_fill_screen(ST7735_BLACK);
+    view.x_offset = (int16_t)((TFT_WIDTH - width) / 2);
+    view.y_offset = (int16_t)((TFT_HEIGHT - height) / 2);
+    if (width < TFT_WIDTH || height < TFT_HEIGHT) {
+        tft_fill_screen(TFT_BLACK);
     }
 
     result = jd_decomp(&decoder, draw_output, scale);

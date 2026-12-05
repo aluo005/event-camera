@@ -10,7 +10,7 @@
 #include "picture_view.h"
 #include "pins.h"
 #include "spi_bus.h"
-#include "st7735.h"
+#include "tft.h"
 #include "storage.h"
 
 // Ignore new triggers for this long after a capture, so one movement doesn't
@@ -18,9 +18,9 @@
 #define TRIGGER_HOLDOFF_MS 2000
 
 // Screen colors used as status when no picture is shown.
-#define COLOR_WAITING   ST7735_BLUE
-#define COLOR_CAPTURING ST7735_YELLOW
-#define COLOR_ERROR     ST7735_RED
+#define COLOR_WAITING   TFT_BLUE
+#define COLOR_CAPTURING TFT_YELLOW
+#define COLOR_ERROR     TFT_RED
 
 // Send the captured JPEG with the length-prefixed binary format used by receiver.cpp.
 // Only raw image bytes may follow the header; diagnostic text stays outside it.
@@ -54,24 +54,24 @@ static void send_picture_over_serial(void) {
 // Take one picture, then save it to the SD card, or send it over serial if
 // there is no card.
 static void capture_picture(void) {
-    st7735_fill_screen(COLOR_CAPTURING);
+    tft_fill_screen(COLOR_CAPTURING);
 
     if (!camTakePicture()) {
         printf("ARDUCAM_ERROR capture failed\n");
-        st7735_fill_screen(COLOR_ERROR);
+        tft_fill_screen(COLOR_ERROR);
         return;
     }
 
     if (!storageIsReady()) {
         send_picture_over_serial();
-        st7735_fill_screen(COLOR_WAITING);
+        tft_fill_screen(COLOR_WAITING);
         return;
     }
 
     char name[STORAGE_NAME_LENGTH];
     uint32_t size = 0;
     if (!storageSavePicture(name, &size)) {
-        st7735_fill_screen(COLOR_ERROR);
+        tft_fill_screen(COLOR_ERROR);
         return;
     }
 
@@ -79,7 +79,7 @@ static void capture_picture(void) {
 
     // Show the saved file, read back from the card.
     if (!pictureShow(name)) {
-        st7735_fill_screen(COLOR_ERROR);
+        tft_fill_screen(COLOR_ERROR);
     }
 }
 
@@ -98,14 +98,14 @@ int main(void)
     nrf_gpio_cfg_input(PIN_PIR, NRF_GPIO_PIN_PULLDOWN);
     nrf_gpio_cfg_input(PIN_BUTTON, NRF_GPIO_PIN_PULLUP);
 
-    st7735_init();
-    st7735_fill_screen(COLOR_WAITING);
+    tft_init();
+    tft_fill_screen(COLOR_WAITING);
 
     // The camera must finish starting up before the SD card is used: the
     // Arducam library holds the camera's chip select low until then.
     if (!camInit()) {
         printf("ARDUCAM_ERROR camera initialization failed\n");
-        st7735_fill_screen(COLOR_ERROR);
+        tft_fill_screen(COLOR_ERROR);
         while (1) {
         }
     }

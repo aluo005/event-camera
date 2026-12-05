@@ -17,9 +17,6 @@ APP_HEADER_PATHS += $(APP_DIRS) ./config
 APP_SOURCE_PATHS += $(APP_DIRS)
 APP_SOURCES := $(notdir $(foreach dir,$(APP_DIRS),$(wildcard $(dir)/*.c)))
 
-# Prefer our display driver over the SDK's unrelated file with the same name.
-vpath st7735.c ./display_driver
-
 # Arducam SDK sources
 APP_HEADER_PATHS += $(ARDUCAM_DIR)
 APP_SOURCE_PATHS += $(ARDUCAM_DIR)
