@@ -1,4 +1,4 @@
-// Build: c++ -std=c++17 -Wall -Wextra receiver.cpp -o receiver
+// Build: c++ -std=c++17 -Wall -Wextra host/receiver.cpp -o receiver
 #include <algorithm>
 #include <cerrno>
 #include <cstdint>

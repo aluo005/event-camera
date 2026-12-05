@@ -11,16 +11,14 @@ NRF_BASE_DIR = ../../nrf52x-base/
 # Arducam Mega SDK
 ARDUCAM_DIR = ../../Arducam_Mega/src/Arducam
 
-# Application sources
-APP_HEADER_PATHS += .
-APP_SOURCE_PATHS += .
-APP_SOURCES = $(notdir $(wildcard ./*.c))
-APP_HEADER_PATHS += ./camera_driver
-APP_SOURCE_PATHS += ./camera_driver
-APP_SOURCES += camera.c
-APP_HEADER_PATHS += ./uart_driver
-APP_SOURCE_PATHS += ./uart_driver
-APP_SOURCES += uart.c
+# Firmware sources and headers, grouped by device or responsibility.
+APP_DIRS = . ./camera_driver ./uart_driver ./spi_driver ./storage_driver ./display_driver
+APP_HEADER_PATHS += $(APP_DIRS) ./config
+APP_SOURCE_PATHS += $(APP_DIRS)
+APP_SOURCES := $(notdir $(foreach dir,$(APP_DIRS),$(wildcard $(dir)/*.c)))
+
+# Prefer our display driver over the SDK's unrelated file with the same name.
+vpath st7735.c ./display_driver
 
 # Arducam SDK sources
 APP_HEADER_PATHS += $(ARDUCAM_DIR)
@@ -31,8 +29,8 @@ APP_SOURCES += ArducamCamera.c
 APP_SOURCES += ff.c
 
 # TJpgDec JPEG decoder (ChaN), used to show pictures on the screen
-APP_HEADER_PATHS += ./tjpgd
-APP_SOURCE_PATHS += ./tjpgd
+APP_HEADER_PATHS += ./display_driver/tjpgd
+APP_SOURCE_PATHS += ./display_driver/tjpgd
 APP_SOURCES += tjpgd.c
 
 # Select custom Nordic nRF52 HAL
