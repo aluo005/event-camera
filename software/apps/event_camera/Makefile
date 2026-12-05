@@ -18,6 +18,9 @@ APP_SOURCES = $(notdir $(wildcard ./*.c))
 APP_HEADER_PATHS += ./camera_driver
 APP_SOURCE_PATHS += ./camera_driver
 APP_SOURCES += camera.c
+APP_HEADER_PATHS += ./uart_driver
+APP_SOURCE_PATHS += ./uart_driver
+APP_SOURCES += uart.c
 
 # Arducam SDK sources
 APP_HEADER_PATHS += $(ARDUCAM_DIR)

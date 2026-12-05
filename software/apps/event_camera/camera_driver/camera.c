@@ -50,3 +50,7 @@ uint32_t camReadPicture(uint8_t *buffer, uint32_t length) {
 
     return readBuff(&camera, buffer, length);
 }
+
+uint32_t camLength(void) {
+    return camera.totalLength;
+}

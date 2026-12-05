@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include "camera.h"
+#include "uart.h"
+#include "nrf_delay.h"
 
 int main(void)
 {
@@ -7,27 +9,33 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     printf("Event camera started!\n");
 
+    // Wait one second after reset before initializing the camera and taking a picture.
+    nrf_delay_ms(1000);
+
     if (camInit() && camTakePicture()) {
         uint8_t chunk[64];
-        char line[sizeof(chunk) * 2 + 1];
-        const char hex[] = "0123456789abcdef";
         uint32_t count;
         uint32_t total = 0;
 
-        printf("ARDUCAM_BEGIN\n");
+        uint32_t image_size = camLength();
+        uint8_t header[8] = {
+            'I', 'M', 'G', '0',
+            (uint8_t)(image_size),
+            (uint8_t)(image_size >> 8),
+            (uint8_t)(image_size >> 16),
+            (uint8_t)(image_size >> 24)
+        };
+        uart_send(header, sizeof(header));
+
+        // Only raw JPEG bytes may follow the header; text would corrupt the payload.
         while ((count = camReadPicture(chunk, sizeof(chunk))) > 0) {
-            // Hex encoding keeps JPEG bytes separate from serial text output.
-            for (uint32_t i = 0; i < count; i++) {
-                line[2 * i] = hex[chunk[i] >> 4];
-                line[2 * i + 1] = hex[chunk[i] & 0x0f];
-            }
-            line[2 * count] = '\n';
-            if (fwrite(line, 1, 2 * count + 1, stdout) != 2 * count + 1) {
-                printf("ARDUCAM_ERROR serial write failed\n");
+            if (!uart_send(chunk, count)) {
+                printf("ARDUCAM_ERROR failed to send all bytes\n");
                 break;
             }
             total += count;
         }
+
         if (count == 0) {
             printf("ARDUCAM_END %lu\n", (unsigned long)total);
         }
