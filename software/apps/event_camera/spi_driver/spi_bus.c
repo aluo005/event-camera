@@ -13,6 +13,7 @@
 
 static const nrfx_spim_t spim = NRFX_SPIM_INSTANCE(2);
 static bool initialized = false;
+static uint32_t current_miso = PIN_SPI_MISO;
 
 static void cs_idle_high(uint32_t pin) {
     // Set the level before enabling the output so the pin never glitches low.
@@ -47,9 +48,11 @@ bool spi_bus_init(void) {
         return false;
     }
 
-    // The SD card needs MISO to read high whenever nothing drives it. The
-    // driver's default is a pull-down, so switch the pin to a pull-up.
+    // Both MISO lines should read high whenever nothing drives them. The
+    // driver's default is a pull-down, so switch the pins to pull-ups.
     nrf_gpio_cfg_input(PIN_SPI_MISO, NRF_GPIO_PIN_PULLUP);
+    nrf_gpio_cfg_input(PIN_SD_MISO, NRF_GPIO_PIN_PULLUP);
+    current_miso = PIN_SPI_MISO;
 
     initialized = true;
     return true;
@@ -59,6 +62,17 @@ void spi_bus_set_freq(nrf_spim_frequency_t frequency) {
     if (initialized) {
         nrf_spim_frequency_set(spim.p_reg, frequency);
     }
+}
+
+void spi_bus_use_miso(uint32_t miso_pin) {
+    if (!initialized || miso_pin == current_miso) {
+        return;
+    }
+    // Pin selections may only change while the peripheral is disabled.
+    nrf_spim_disable(spim.p_reg);
+    nrf_spim_pins_set(spim.p_reg, PIN_SPI_SCK, PIN_SPI_MOSI, miso_pin);
+    nrf_spim_enable(spim.p_reg);
+    current_miso = miso_pin;
 }
 
 uint8_t spi_bus_transfer(uint8_t value) {

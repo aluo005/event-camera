@@ -1,12 +1,12 @@
 #pragma once
 
 // Picture storage on the microSD card (FAT32, through FatFs).
-// Pictures are saved in the card's top folder as IMG00001.JPG, IMG00002.JPG...
+// Pictures are saved in the card's top folder as PIC00001.JPG, PIC00002.JPG...
 
 #include <stdbool.h>
 #include <stdint.h>
 
-// Length of a picture file name including the terminator ("IMG00001.JPG").
+// Length of a picture file name including the terminator ("PIC00001.JPG").
 #define STORAGE_NAME_LENGTH 13
 
 // Mount the card and find the next free picture number.

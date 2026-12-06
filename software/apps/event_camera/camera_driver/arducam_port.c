@@ -5,6 +5,7 @@
 #include "nrf_gpio.h"
 #include "nrf_delay.h"
 #include "microbit_v2.h"
+#include "pins.h"
 #include "spi_bus.h"
 
 // The camera shares the SPI bus with the microSD card and the screen, so the
@@ -46,6 +47,7 @@ void arducamCsOutputMode(int pin)
 void arducamSpiCsPinLow(int pin)
 {
     spi_bus_set_freq(ARDUCAM_SPI_FREQ);
+    spi_bus_use_miso(PIN_SPI_MISO);
     nrf_gpio_pin_clear(pin);
 }
 

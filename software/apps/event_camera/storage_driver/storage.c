@@ -15,9 +15,9 @@ static FATFS filesystem;
 static bool mounted = false;
 static uint32_t next_number = 1;
 
-// Return the number in a name like "IMG00042.JPG", or 0 if it doesn't match.
+// Return the number in a name like "PIC00042.JPG", or 0 if it doesn't match.
 static uint32_t picture_number(const char *name) {
-    if (strlen(name) != 12 || strncmp(name, "IMG", 3) != 0 ||
+    if (strlen(name) != 12 || strncmp(name, "PIC", 3) != 0 ||
         strcmp(name + 8, ".JPG") != 0) {
         return 0;
     }
@@ -60,7 +60,7 @@ bool storageInit(void) {
 
     next_number = highest + 1;
     mounted = true;
-    printf("SD card mounted, next picture is IMG%05lu.JPG\n",
+    printf("SD card mounted, next picture is PIC%05lu.JPG\n",
            (unsigned long)next_number);
     return true;
 }
@@ -82,7 +82,7 @@ bool storageSavePicture(char *name, uint32_t *size) {
     }
 
     char file_name[STORAGE_NAME_LENGTH];
-    snprintf(file_name, sizeof(file_name), "IMG%05lu.JPG",
+    snprintf(file_name, sizeof(file_name), "PIC%05lu.JPG",
              (unsigned long)next_number);
 
     FRESULT result = f_open(&file, file_name, FA_WRITE | FA_CREATE_NEW);

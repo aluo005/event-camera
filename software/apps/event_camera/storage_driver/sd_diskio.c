@@ -69,6 +69,7 @@ static void sd_deselect(void) {
 // Select the card. With must_be_ready, fails if the card stays busy.
 static bool sd_select(bool must_be_ready) {
     spi_bus_set_freq(sd_freq);
+    spi_bus_use_miso(PIN_SD_MISO);
     nrf_gpio_pin_clear(PIN_SD_CS);
     spi_bus_transfer(0xFF);
     if (!must_be_ready || sd_wait_ready(500)) {
@@ -186,6 +187,7 @@ DSTATUS disk_initialize(BYTE pdrv) {
     // Wake the card: at least 74 clocks with chip select and MOSI high.
     sd_freq = SD_FREQ_INIT;
     spi_bus_set_freq(sd_freq);
+    spi_bus_use_miso(PIN_SD_MISO);
     nrf_gpio_pin_set(PIN_SD_CS);
     for (int i = 0; i < 10; i++) {
         spi_bus_transfer(0xFF);

@@ -42,7 +42,9 @@ breakout) share one SPI bus. Pin assignments are in `config/pins.h`:
 
 | Signal | micro:bit pin | Connects to |
 |---|---|---|
-| SCK / MOSI / MISO | P13 / P15 / P14 | Arducam, and screen CLK / MOSI / MISO |
+| SCK / MOSI | P13 / P15 | Arducam, and screen CLK / MOSI |
+| Camera MISO | P14 | Arducam MISO only |
+| SD MISO | P9 | screen board MISO (its SD slot does not release a shared MISO line) |
 | Camera chip select | P16 | Arducam CS |
 | Screen chip select | P0 | screen board CS |
 | Screen data/command | P1 | screen board D/C |
@@ -57,8 +59,9 @@ screen board from its 3-5V pin and leave Lite unconnected (backlight on).
 Connect every board's ground to the micro:bit's GND.
 
 The firmware captures one picture after every reset, then on each motion or
-button A trigger. With a FAT32 card inserted, it saves files as `IMG00001.JPG`,
-`IMG00002.JPG`, and so on. Each saved JPEG is reopened from the SD card and shown
+button A trigger. With a FAT32 card inserted, it saves files as `PIC00001.JPG`,
+`PIC00002.JPG`, and so on (not `IMG`, because the receiver would mistake
+that name in the log for the `IMG0` image header). Each saved JPEG is reopened from the SD card and shown
 on the screen at 320x240. The photo remains visible until the next capture.
 Blue means waiting, yellow means capturing, and red indicates an error.
 Without a usable card, startup reports an error; button and motion captures can

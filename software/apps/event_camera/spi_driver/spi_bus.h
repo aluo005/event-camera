@@ -19,6 +19,11 @@ bool spi_bus_init(void);
 // Change the clock speed. Only call between transactions.
 void spi_bus_set_freq(nrf_spim_frequency_t frequency);
 
+// Choose which pin the bus reads from (PIN_SPI_MISO for the camera,
+// PIN_SD_MISO for the SD card). Only call between transactions, with every
+// chip select high.
+void spi_bus_use_miso(uint32_t miso_pin);
+
 // Send one byte and return the byte received during the same 8 clocks.
 uint8_t spi_bus_transfer(uint8_t value);
 

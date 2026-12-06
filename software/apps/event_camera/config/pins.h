@@ -10,7 +10,11 @@
 // Shared SPI bus
 #define PIN_SPI_SCK   EDGE_P13
 #define PIN_SPI_MOSI  EDGE_P15
-#define PIN_SPI_MISO  EDGE_P14
+#define PIN_SPI_MISO  EDGE_P14   // Arducam MISO only
+// The SD slot on the screen board keeps driving MISO while deselected, which
+// corrupts the camera's data, so the card gets its own MISO line. The SPI
+// peripheral reads from whichever pin belongs to the selected device.
+#define PIN_SD_MISO   EDGE_P9    // 3.2" TFT board "MISO" (NFC pin, used as GPIO)
 
 // Chip selects (all active low)
 #define PIN_CAM_CS    EDGE_P16
