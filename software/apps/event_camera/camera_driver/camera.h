@@ -7,7 +7,7 @@
 bool camInit(void);
 
 // Capture a 320x240 JPEG into the camera's FIFO, replacing the previous image.
-// Call camInit() first. Blocks until capture completes; the SDK has no timeout.
+// Call camInit() first. Returns false if capture does not finish within 5 seconds.
 bool camTakePicture(void);
 
 // Read the captured JPEG in chunks. Returns bytes read, or 0 when exhausted

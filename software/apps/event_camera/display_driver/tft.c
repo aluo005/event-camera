@@ -111,7 +111,7 @@ void tft_init(void) {
     static const uint8_t vmctr1[] = {0x3E, 0x28};
     static const uint8_t vmctr2[] = {0x86};
     static const uint8_t madctl[] = {MADCTL_LANDSCAPE};
-    static const uint8_t vscrsadd[] = {0x00};
+    static const uint8_t vscrsadd[] = {0x00, 0x00}; // 16-bit scroll start address
     static const uint8_t pixfmt[] = {0x55};  // 16 bits per pixel (RGB565)
     static const uint8_t frmctr1[] = {0x00, 0x18};
     static const uint8_t dfunctr[] = {0x08, 0x82, 0x27};

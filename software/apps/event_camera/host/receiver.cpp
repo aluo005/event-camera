@@ -93,10 +93,44 @@ bool parseBuffer(vector<uint8_t>& total_buf) {
     return true;
 }
 
+// Show the board's startup messages and fail immediately on a firmware error.
+// Stop reading text at IMG0 so JPEG bytes are never treated as status messages.
+void report_startup_status(const uint8_t* bytes, size_t count,
+                           string& pending, bool& image_started) {
+    if (image_started) return;
+    pending.append(reinterpret_cast<const char*>(bytes), count);
+    while (true) {
+        const auto header = pending.find("IMG0");
+        const auto newline = pending.find('\n');
+        if (header != string::npos && (newline == string::npos || header < newline)) {
+            image_started = true;
+            pending.clear();
+            return;
+        }
+        if (newline == string::npos) {
+            if (pending.size() > 1024) pending.erase(0, pending.size() - 3);
+            return;
+        }
+
+        string line = pending.substr(0, newline);
+        pending.erase(0, newline + 1);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        // Stale binary data can precede startup; do not print it to the terminal.
+        if (line.empty() || !all_of(line.begin(), line.end(), [](unsigned char c) {
+                return c == '\t' || (c >= 0x20 && c <= 0x7e);
+            })) continue;
+        if (line.rfind("ARDUCAM_ERROR ", 0) == 0)
+            throw runtime_error(line.substr(14));
+        cout << "Board: " << line << endl;
+    }
+}
+
 // Receive one image across any number of serial reads. Stop at the advertised byte
 // count instead of waiting for the board to close its connection (it stays open).
 void read_data(int fd, vector<uint8_t>& total_buf) {
     total_buf.clear();
+    string startup_status;
+    bool image_started = false;
     uint8_t buf[512];
     const int TIMEOUT_MS = 30000; // Allow time to reset the board and capture.
     pollfd event{fd, POLLIN, 0};
@@ -121,6 +155,7 @@ void read_data(int fd, vector<uint8_t>& total_buf) {
         }
         if (count == 0)
             throw runtime_error("Serial connection closed before the image was complete");
+        report_startup_status(buf, static_cast<size_t>(count), startup_status, image_started);
         total_buf.insert(total_buf.end(), buf, buf + count);
         if (parseBuffer(total_buf)) return;
         if (event.revents & POLLHUP)

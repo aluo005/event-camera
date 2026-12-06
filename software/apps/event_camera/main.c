@@ -7,17 +7,17 @@
 
 #include "camera.h"
 #include "uart.h"
-#include "picture_view.h"
 #include "pins.h"
 #include "spi_bus.h"
-#include "tft.h"
+#include "picture_view.h"
 #include "storage.h"
+#include "tft.h"
 
 // Ignore new triggers for this long after a capture, so one movement doesn't
 // produce a burst of pictures.
 #define TRIGGER_HOLDOFF_MS 2000
 
-// Screen colors used as status when no picture is shown.
+// Show progress until a saved picture is ready to display.
 #define COLOR_WAITING   TFT_BLUE
 #define COLOR_CAPTURING TFT_YELLOW
 #define COLOR_ERROR     TFT_RED
@@ -51,10 +51,15 @@ static void send_picture_over_serial(void) {
     printf("ARDUCAM_END %lu\n", (unsigned long)total);
 }
 
-// Take one picture, then save it to the SD card, or send it over serial if
-// there is no card.
-static void capture_picture(void) {
+// Capture a JPEG, save it to the SD card, and reopen that file for the screen.
+// Startup requires the SD card; later triggers can fall back to the computer.
+static void capture_picture(bool require_sd) {
     tft_fill_screen(COLOR_CAPTURING);
+    if (require_sd && !storageIsReady()) {
+        printf("Startup capture needs an SD card to save and display the picture\n");
+        tft_fill_screen(COLOR_ERROR);
+        return;
+    }
 
     if (!camTakePicture()) {
         printf("ARDUCAM_ERROR capture failed\n");
@@ -74,13 +79,14 @@ static void capture_picture(void) {
         tft_fill_screen(COLOR_ERROR);
         return;
     }
-
     printf("Saved %s (%lu bytes)\n", name, (unsigned long)size);
 
-    // Show the saved file, read back from the card.
+    // Display the exact file just saved, using the SD card as the JPEG source.
     if (!pictureShow(name)) {
         tft_fill_screen(COLOR_ERROR);
+        return;
     }
+    printf("Displayed %s from SD card\n", name);
 }
 
 int main(void)
@@ -93,7 +99,12 @@ int main(void)
     nrf_delay_ms(1000);
 
     // Deselect every device on the shared SPI bus before talking to any of them.
-    spi_bus_init();
+    if (!spi_bus_init()) {
+        printf("Startup stopped: SPI bus initialization failed\n");
+        while (1) {
+            nrf_delay_ms(1000);
+        }
+    }
 
     nrf_gpio_cfg_input(PIN_PIR, NRF_GPIO_PIN_PULLDOWN);
     nrf_gpio_cfg_input(PIN_BUTTON, NRF_GPIO_PIN_PULLUP);
@@ -101,8 +112,7 @@ int main(void)
     tft_init();
     tft_fill_screen(COLOR_WAITING);
 
-    // The camera must finish starting up before the SD card is used: the
-    // Arducam library holds the camera's chip select low until then.
+    // Initialize the camera before using the SD card on the shared SPI bus.
     if (!camInit()) {
         printf("ARDUCAM_ERROR camera initialization failed\n");
         tft_fill_screen(COLOR_ERROR);
@@ -111,11 +121,11 @@ int main(void)
     }
 
     if (!storageInit()) {
-        printf("No SD card, pictures will be sent over serial\n");
+        printf("SD card unavailable; button and motion captures will use serial\n");
     }
 
-    // Take one picture at startup as a self-test.
-    capture_picture();
+    // Every reset captures, saves, and displays one photo without a computer.
+    capture_picture(true);
 
     bool pir_was_high = nrf_gpio_pin_read(PIN_PIR);
     bool button_was_down = !nrf_gpio_pin_read(PIN_BUTTON);
@@ -132,7 +142,7 @@ int main(void)
 
         if (motion_started || button_pressed) {
             printf("Trigger: %s\n", motion_started ? "motion" : "button");
-            capture_picture();
+            capture_picture(false);
             nrf_delay_ms(TRIGGER_HOLDOFF_MS);
 
             // Don't treat motion that continued through the holdoff as new.
