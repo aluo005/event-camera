@@ -96,3 +96,10 @@ must be confirmed by measuring the supply or retesting with adequate external po
 
 `main.c` coordinates the firmware. Run build and receiver commands from this
 application directory so captured photos continue to be saved in `photos/`.
+
+## Citations
+AI was used to help code commenting (mostly header files), code cleanup, write README
+`sd_diskio.c` used AI generation to aid low-level sd driver work
+`tft` files used AI for code clean-up and wrote init and draw_pixels functions
+`receiver.cpp` AI was used to heavily debug, read data, and save to file system
+`camera` AI was used for debug purposes (camWaitForIdle, camCaptureWithTimeout, camCheckSpi)
